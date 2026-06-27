@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="영화 감상 기록 및 취향 아카이빙 웹서비스 — 본 영화를 기록하고 별점과 감상평을 남겨 나만의 취향을 관리하세요." />
+  <meta name="theme-color" content="#0b0b0e" />
+  <title>CINELOG — 나의 영화 아카이브</title>
+
+  <!-- 폰트: 영문 디스플레이(Space Grotesk) + 한글 본문(Pretendard), 실패 시 시스템 폰트 대체 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" onerror="this.remove()" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===================== 앱 셸 (폰 프레임) ===================== -->
+  <div class="app-shell">
+
+    <!-- 상단 앱바 -->
+    <header class="app-bar">
+      <div class="app-bar-brand">
+        <span class="brand-mark" aria-hidden="true">●</span>
+        <span class="brand-name">CINELOG</span>
+      </div>
+      <button class="btn-icon" id="themeToggle" type="button" aria-label="다크/라이트 모드 전환" title="테마 전환">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="currentColor"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></g></svg>
+      </button>
+    </header>
+
+    <!-- 스크롤 영역 -->
+    <main class="app-main" id="main">
+      <!-- 인트로 (컴팩트) -->
+      <section class="m-intro" aria-label="소개">
+        <p class="m-intro-label">FILM DIARY · PERSONAL ARCHIVE</p>
+        <h1 class="m-intro-title">EVERYTHING<br /><em>I'VE WATCHED</em></h1>
+      </section>
+
+      <!-- 검색 -->
+      <div class="m-search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="searchInput" placeholder="제목으로 검색" aria-label="영화 제목 검색" autocomplete="off" />
+      </div>
+
+      <!-- 장르 칩 (가로 스크롤) -->
+      <div class="chip-scroll" id="genreFilter" role="tablist" aria-label="장르 필터"></div>
+
+      <!-- 별점 / 정렬 -->
+      <div class="m-filters">
+        <label class="select-wrap">
+          <span class="select-label">별점</span>
+          <select id="ratingFilter" aria-label="별점 필터">
+            <option value="0">전체</option>
+            <option value="5">★ 5</option>
+            <option value="4">★ 4 이상</option>
+            <option value="3">★ 3 이상</option>
+            <option value="2">★ 2 이상</option>
+            <option value="1">★ 1 이상</option>
+          </select>
+        </label>
+        <label class="select-wrap" data-list-only>
+          <span class="select-label">정렬</span>
+          <select id="sortSelect" aria-label="정렬 기준">
+            <option value="recent">최신순</option>
+            <option value="watched">관람일순</option>
+            <option value="rating">별점순</option>
+            <option value="title">제목순</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="result-meta" id="resultMeta" aria-live="polite"></p>
+
+      <!-- 영화 카드 그리드 -->
+      <section class="movie-grid" id="movieGrid" aria-label="영화 목록"></section>
+
+      <!-- 캘린더 보기 -->
+      <section class="calendar" id="calendarView" hidden aria-label="영화 캘린더">
+        <div class="cal-head">
+          <button class="btn-icon" id="calPrev" type="button" aria-label="이전 달">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <h2 class="cal-title" id="calTitle" aria-live="polite"></h2>
+          <button class="btn-icon" id="calNext" type="button" aria-label="다음 달">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="btn-ghost cal-today" id="calToday" type="button">오늘</button>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span class="is-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="is-sat">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+
+      <!-- 빈 상태 -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-art" aria-hidden="true">🎬</div>
+        <h2 class="empty-title">아직 기록한 영화가 없어요</h2>
+        <p class="empty-desc">방금 본 영화를 기록하고 나만의 취향 아카이브를 시작해 보세요.</p>
+        <button class="btn-primary" id="emptyAddBtn" type="button">첫 영화 기록하기</button>
+      </div>
+    </main>
+
+    <!-- 추가 버튼 (FAB) -->
+    <button class="fab" id="openAddBtn" type="button" aria-label="영화 기록 추가">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+
+    <!-- 하단 탭바 -->
+    <nav class="bottom-nav" role="tablist" aria-label="보기 전환">
+      <button class="nav-btn" id="viewListBtn" type="button" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" fill="currentColor"/></svg>
+        <span>목록</span>
+      </button>
+      <button class="nav-btn" id="viewCalBtn" type="button" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>캘린더</span>
+      </button>
+    </nav>
+
+    <!-- ===================== 등록/수정 시트 ===================== -->
+    <div class="modal-overlay" id="formModal" hidden>
+      <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-head">
+          <h2 class="modal-title" id="formTitle">영화 기록</h2>
+          <button class="btn-icon" data-close-modal type="button" aria-label="닫기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <form id="movieForm" class="modal-body" novalidate>
+          <input type="hidden" id="movieId" />
+
+          <div class="form-row">
+            <!-- 포스터 업로드 -->
+            <div class="poster-field">
+              <label class="field-label">포스터</label>
+              <label class="poster-drop" id="posterDrop" tabindex="0" aria-label="포스터 이미지 업로드">
+                <input type="file" id="posterInput" accept="image/*" hidden />
+                <img id="posterPreview" alt="" hidden />
+                <div class="poster-placeholder" id="posterPlaceholder">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16m-2-2l1.5-1.5a2 2 0 0 1 2.8 0L20 14M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>
+                  <span>이미지 선택</span>
+                </div>
+              </label>
+              <button type="button" class="link-btn" id="removePosterBtn" hidden>포스터 제거</button>
+            </div>
+
+            <!-- 기본 정보 -->
+            <div class="form-fields">
+              <div class="field">
+                <label class="field-label" for="titleInput">제목 <span class="req">*</span></label>
+                <input type="text" id="titleInput" placeholder="예) 그랜드 부다페스트 호텔" required maxlength="120" />
+                <p class="field-error" id="titleError" hidden>제목을 입력해 주세요.</p>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label class="field-label" for="genreInput">장르</label>
+                  <select id="genreInput"></select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="dateInput">관람 날짜</label>
+                  <input type="date" id="dateInput" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">별점</label>
+                <div class="star-input" id="starInput" role="radiogroup" aria-label="별점 선택"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="oneLinerInput">한줄평</label>
+            <input type="text" id="oneLinerInput" placeholder="이 영화를 한 문장으로 표현한다면?" maxlength="100" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="reviewInput">상세 감상평</label>
+            <textarea id="reviewInput" rows="5" placeholder="기억하고 싶은 장면, 느낀 점을 자유롭게 남겨보세요." maxlength="3000"></textarea>
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost" data-close-modal>취소</button>
+            <button type="submit" class="btn-primary" id="saveBtn">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================== 상세보기 시트 ===================== -->
+    <div class="modal-overlay" id="detailModal" hidden>
+      <div class="modal sheet modal-detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="btn-icon detail-close" data-close-modal type="button" aria-label="닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="detail-body" id="detailBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================== 삭제 확인 ===================== -->
+    <div class="modal-overlay" id="confirmModal" hidden>
+      <div class="modal modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h2 class="modal-title" id="confirmTitle">기록을 삭제할까요?</h2>
+        <p class="confirm-desc">삭제한 영화 기록은 되돌릴 수 없어요.</p>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close-modal>취소</button>
+          <button type="button" class="btn-danger" id="confirmDeleteBtn">삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

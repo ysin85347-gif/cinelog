@@ -1,0 +1,16 @@
+# 의존성 (현재 프로젝트는 의존성 없음 — 향후 대비)
+node_modules/
+
+# 로그 / 캐시
+*.log
+npm-debug.log*
+
+# OS 생성 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터 / 도구 설정
+.vscode/
+.idea/
+.claude/

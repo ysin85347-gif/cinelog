@@ -1,0 +1,10 @@
+{
+  "name": "cinelog",
+  "version": "1.0.0",
+  "description": "영화 감상 기록 및 취향 아카이빙 웹서비스 (순수 HTML/CSS/JS)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
