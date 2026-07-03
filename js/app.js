@@ -228,6 +228,44 @@
       cell.className = "cal-cell";
       if (dateKey === todayKey) cell.classList.add("is-today");
 
+      const items = byDate[dateKey] || [];
+
+      // 포스터 콜라주가 셀을 꽉 채움 (최대 4장, 초과분은 +N)
+      if (items.length) {
+        watchedCount += items.length;
+        cell.classList.add("has-films");
+        const SHOWN = 4;
+        const shownItems = items.slice(0, SHOWN);
+        const fill = document.createElement("div");
+        fill.className = "cal-fill";
+        fill.dataset.count = String(shownItems.length);
+
+        shownItems.forEach((m, idx) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "cal-tile";
+          tile.title = `${m.title} (${starString(m.rating)})`;
+          tile.setAttribute("aria-label", `${formatDate(dateKey)} 관람: ${m.title} 상세보기`);
+          tile.innerHTML = m.poster
+            ? `<img src="${m.poster}" alt="${escapeHtml(m.title)} 포스터" loading="lazy" />`
+            : `<span class="cal-noimg">🎞️</span>`;
+          // 마지막 타일이고 더 있으면 +N 오버레이
+          if (idx === SHOWN - 1 && items.length > SHOWN) {
+            const plus = document.createElement("span");
+            plus.className = "cal-plus";
+            plus.textContent = `+${items.length - SHOWN + 1}`;
+            tile.appendChild(plus);
+          }
+          tile.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openDetail(m.id);
+          });
+          fill.appendChild(tile);
+        });
+        cell.appendChild(fill);
+      }
+
+      // 날짜 숫자 (항상 위에 오버레이)
       const dateLabel = document.createElement("div");
       dateLabel.className = "cal-date";
       if (dow === 0) dateLabel.classList.add("sun");
@@ -235,33 +273,6 @@
       dateLabel.textContent = d;
       cell.appendChild(dateLabel);
 
-      const items = byDate[dateKey] || [];
-      if (items.length) {
-        watchedCount += items.length;
-        const postersWrap = document.createElement("div");
-        postersWrap.className = "cal-posters";
-        // 셀 공간을 위해 최대 6개까지 포스터, 초과분은 +N 표기
-        const SHOWN = 6;
-        items.slice(0, SHOWN).forEach((m) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cal-poster";
-          btn.title = `${m.title} (${starString(m.rating)})`;
-          btn.setAttribute("aria-label", `${formatDate(dateKey)} 관람: ${m.title} 상세보기`);
-          btn.innerHTML = m.poster
-            ? `<img src="${m.poster}" alt="${escapeHtml(m.title)} 포스터" loading="lazy" />`
-            : `<span class="mini-empty">🎞️</span>`;
-          btn.addEventListener("click", () => openDetail(m.id));
-          postersWrap.appendChild(btn);
-        });
-        cell.appendChild(postersWrap);
-        if (items.length > SHOWN) {
-          const more = document.createElement("div");
-          more.className = "cal-more";
-          more.textContent = `+${items.length - SHOWN}`;
-          cell.appendChild(more);
-        }
-      }
       frag.appendChild(cell);
     }
 

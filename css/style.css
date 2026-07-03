@@ -73,6 +73,10 @@
 /* ---------- 리셋 & 기본 ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
+/* hidden 속성이 항상 display 규칙을 이기도록 보장
+   (display:flex/grid 등이 [hidden]의 기본 display:none을 덮어쓰는 문제 방지) */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -423,72 +427,93 @@ svg { width: 100%; height: 100%; }
 
 .cal-cell {
   position: relative;
-  min-height: 96px;
-  padding: 6px;
+  aspect-ratio: 3 / 4;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   overflow: hidden;
 }
 .cal-cell.is-empty { background: transparent; border-color: transparent; }
-.cal-cell.is-today { border-color: var(--accent); }
-.cal-date {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-dim);
-  margin-bottom: 4px;
-  border-radius: 999px;
-}
-/* 오늘: 채워진 블루 원형 강조 (레퍼런스 스타일) */
-.cal-cell.is-today .cal-date {
-  background: var(--accent);
-  color: #fff;
-}
-.cal-date.sun { color: var(--danger); }
-.cal-date.sat { color: var(--accent); }
-.cal-cell.is-today .cal-date.sun,
-.cal-cell.is-today .cal-date.sat { color: #fff; }
+.cal-cell.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 
-/* 셀 안 포스터 썸네일 */
-.cal-posters {
+/* 포스터 콜라주가 셀 전체를 꽉 채움 */
+.cal-fill {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
-  gap: 4px;
+  gap: 1px;
+  z-index: 1;
 }
-.cal-poster {
+.cal-fill[data-count="1"] { grid-template-columns: 1fr; }
+.cal-fill[data-count="2"] { grid-template-columns: 1fr 1fr; }
+.cal-fill[data-count="3"],
+.cal-fill[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.cal-fill[data-count="3"] .cal-tile:nth-child(3) { grid-column: span 2; }
+
+.cal-tile {
   position: relative;
-  aspect-ratio: 2 / 3;
-  border-radius: 5px;
+  border: none;
+  padding: 0;
+  margin: 0;
   overflow: hidden;
   background: var(--surface-2);
   cursor: pointer;
-  border: none;
-  padding: 0;
-  transition: transform var(--t-fast), box-shadow var(--t-fast);
+  transition: filter var(--t-fast);
 }
-.cal-poster:hover { transform: scale(1.08); box-shadow: var(--shadow-md); z-index: 2; }
-.cal-poster img { width: 100%; height: 100%; object-fit: cover; }
-.cal-poster .mini-empty {
+.cal-tile:hover { filter: brightness(1.12); }
+.cal-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cal-tile .cal-noimg {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   height: 100%;
-  font-size: 0.7rem;
+  font-size: 0.9rem;
   color: var(--text-faint);
 }
-/* 별점 점 표시 (포스터 없을 때 대비) */
-.cal-more {
-  font-size: 0.68rem;
-  color: var(--text-faint);
-  text-align: center;
-  align-self: center;
+/* 4장 초과 시 마지막 타일에 +N */
+.cal-plus {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
+
+/* 날짜 숫자: 항상 좌상단 칩으로 오버레이 */
+.cal-date {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  border-radius: 999px;
+}
+.cal-date.sun { color: var(--danger); }
+.cal-date.sat { color: var(--accent); }
+/* 포스터가 깔린 칸: 날짜 가독성 위해 어두운 칩 */
+.cal-cell.has-films .cal-date {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+.cal-cell.has-films .cal-date.sun { color: #ff9bb0; }
+.cal-cell.has-films .cal-date.sat { color: #9dc0ff; }
+/* 오늘: 채워진 블루 원형 강조 */
+.cal-cell.is-today .cal-date { background: var(--accent); color: #fff; }
 
 /* ---------- 영화 카드 그리드 ---------- */
 .movie-grid {
@@ -1056,9 +1081,6 @@ input.invalid { border-color: var(--danger); }
 .detail-title { font-size: 1.5rem; }
 
 .cal-grid, .cal-weekdays { gap: 3px; }
-.cal-cell { min-height: 54px; padding: 3px; }
-.cal-date { min-width: 18px; height: 18px; font-size: 0.66rem; margin-bottom: 2px; }
-.cal-posters { grid-template-columns: repeat(auto-fill, minmax(15px, 1fr)); gap: 2px; }
 .cal-title { font-size: 1.1rem; min-width: 110px; }
 .cal-head { gap: 6px; }
 .cal-today { height: 34px; padding: 0 12px; }
